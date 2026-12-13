@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PARKNAGPUR – Smart Parking Discovery</title>
+<meta name="claude:search" content="PARKNAGPUR is a demo smart parking finder for Nagpur. Visitors search a destination, filter parking spots, see colour-coded markers on a schematic map, check a confidence score and open Google Maps directions. Includes Hindi and Marathi, community reports and a help guide. Looks like a simple Google Maps or Uber style app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--tx:#10213a;--mu:#4a5b73;--pr:#0b5fd7;--prtx:#fff;--bd:#c9d3e0;--g:#16a34a;--r:#dc2626;--b:#2563eb;--o:#ea7a0c;--p:#7c3aed;--map:#e9eef5;--road:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1523;--card:#16223a;--tx:#f2f6fc;--mu:#b4c2d8;--pr:#5b9bff;--prtx:#06122a;--bd:#38496a;--map:#1b2a45;--road:#2a3d60}}
+:root[data-theme="dark"]{--bg:#0d1523;--card:#16223a;--tx:#f2f6fc;--mu:#b4c2d8;--pr:#5b9bff;--prtx:#06122a;--bd:#38496a;--map:#1b2a45;--road:#2a3d60}
+*{box-sizing:border-box}html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:2px solid var(--bd);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px}
+.logo{font-weight:800;font-size:24px;color:var(--pr)}nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+nav a{color:var(--tx);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600}nav a:hover{background:var(--bg)}
+select,input,textarea{font:inherit;color:var(--tx);background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:10px 14px;min-height:48px}
+.btn{font:inherit;font-weight:700;font-size:19px;min-height:52px;padding:10px 22px;border-radius:14px;border:2px solid var(--pr);background:var(--pr);color:var(--prtx);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.sec{background:transparent;color:var(--pr)}.btn.g{background:var(--g);border-color:var(--g);color:#fff}.btn.r{background:var(--r);border-color:var(--r);color:#fff}
+.btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--o);outline-offset:2px}
+section{max-width:1200px;margin:0 auto;padding:36px 16px}h1{font-size:38px;line-height:1.2;margin:0 0 12px}h2{font-size:27px;margin:0 0 14px}
+.hero p{font-size:20px;color:var(--mu);max-width:700px}.row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.demo{display:inline-block;background:var(--o);color:#fff;border-radius:8px;padding:2px 10px;font-size:15px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat,.card{background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:16px}
+.stat b{font-size:32px;color:var(--pr);display:block}
+.app{display:grid;grid-template-columns:400px 1fr;gap:16px}
+.side{display:flex;flex-direction:column;gap:12px;max-height:720px;overflow:auto}
+#map{position:relative;min-height:560px;border-radius:16px;border:2px solid var(--bd);overflow:hidden;background:var(--map)}
+.road{position:absolute;background:var(--road)}.pin{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:translate(-50%,-100%) rotate(-45deg);border:3px solid #fff;cursor:pointer;box-shadow:0 2px 6px #0006;padding:0}
+.pin.sel{width:40px;height:40px;z-index:3}.me{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--b);border:4px solid #fff;box-shadow:0 0 0 8px #2563eb44;transform:translate(-50%,-50%)}
+.lbl{position:absolute;font-size:14px;font-weight:700;color:var(--mu);transform:translate(-50%,0);pointer-events:none}
+.item{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:var(--tx);width:100%}.item.sel{border-color:var(--pr)}
+.tag{display:inline-block;border-radius:8px;padding:1px 9px;font-size:15px;font-weight:700;color:#fff;margin-right:4px}
+.info{margin-top:12px}.info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}.info dt{color:var(--mu)}.info dd{margin:0;font-weight:600}
+.bar{height:14px;background:var(--bd);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.legend span{margin-right:14px;white-space:nowrap}
+ol.steps{padding-left:24px;font-size:20px}ol.steps li{margin:8px 0}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:14px 22px;border-radius:14px;font-weight:700;display:none;z-index:9;max-width:90%}
+footer{text-align:center;color:var(--mu);padding:24px 16px}
+@media(max-width:860px){.app{grid-template-columns:1fr}#map{min-height:420px;order:-1}.side{max-height:none}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+<span class="logo">🅿 PARKNAGPUR</span>
+<nav aria-label="Main"><a href="#home" data-t="nHome">Home</a><a href="#find" data-t="nFind">Find Parking</a><a href="#hidden" data-t="nHidden">Discover Hidden Spots</a><a href="#how" data-t="nHow">How It Works</a><a href="#report" data-t="nReport">Report</a></nav>
+<label class="sr"><select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label>
+</header>
+
+<section id="home" class="hero">
+<span class="demo" data-t="demo">DEMO MODE · simulated data</span>
+<h1 data-t="h1">Find Parking Easily Across Nagpur</h1>
+<p data-t="sub">Discover hidden parking spaces, avoid traffic and reach your destination without wasting time.</p>
+<p><em>“Don’t Search for Parking. Discover What’s Already There.”</em></p>
+<div class="row"><a class="btn" href="#find" data-t="cta">Find Parking Now</a><a class="btn sec" href="#how" data-t="nHow">How It Works</a></div>
+<div class="stats" aria-label="Sample statistics">
+<div class="stat"><b id="s1">0</b><span data-t="st1">Parking locations discovered</span></div>
+<div class="stat"><b id="s2">0</b><span data-t="st2">Verified locations</span></div>
+<div class="stat"><b>128</b><span data-t="st3">Community reports</span></div>
+<div class="stat"><b>7</b><span data-t="st4">Areas covered</span></div></div>
+<p style="color:var(--mu);font-size:16px" data-t="sample">Statistics are sample data.</p>
+</section>
+
+<section id="find">
+<h2 data-t="nFind">Find Parking</h2>
+<div class="app">
+<div class="side">
+<input id="q" list="places" placeholder="Where do you want to go?" aria-label="Destination" data-ph="ph">
+<datalist id="places"></datalist>
+<button class="btn" id="loc" data-t="loc">📍 Use My Current Location</button>
+<div class="row" style="margin:0"><select id="fv" aria-label="Vehicle"><option value="">🚗 Any vehicle</option><option>Car</option><option>Bike</option><option>Both</option></select>
+<select id="fs" aria-label="Status"><option value="">All types</option><option value="g">Available</option><option value="b">Verified legal</option><option value="o">Hidden (unverified)</option><option value="p">Community found</option></select></div>
+<div><b id="cnt"></b></div>
+<div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
+</div>
+<div>
+<div id="map" role="region" aria-label="Schematic demo map of Nagpur"></div>
+<div class="legend" style="margin-top:8px;font-size:16px"><span><i class="tag" style="background:var(--g)">&nbsp;</i>Available</span><span><i class="tag" style="background:var(--r)">&nbsp;</i>Occupied</span><span><i class="tag" style="background:var(--b)">&nbsp;</i>Verified</span><span><i class="tag" style="background:var(--o)">&nbsp;</i>Hidden</span><span><i class="tag" style="background:var(--p)">&nbsp;</i>Community</span></div>
+<p style="font-size:15px;color:var(--mu)">Demo map: live Google Maps cannot load in this hosted preview. The full build uses Google Maps with your restricted key.</p>
+<div id="info" class="card info"></div>
+</div></div>
+</section>
+
+<section id="hidden">
+<h2 data-t="nHidden">Discover Hidden Spots</h2>
+<p>An empty road is not automatically legal parking. These candidates stay <b>unverified</b> until an admin checks them against authorised parking records. AI photo analysis only gives a recommendation, never a legal decision.</p>
+<div id="hid" class="grid3"></div>
+<div class="row"><button class="btn sec" id="ai">📷 Try AI photo check (demo simulation)</button></div>
+<div id="aiout" class="card" style="display:none"></div>
+</section>
+
+<section id="report">
+<h2 data-t="nReport">Report Parking</h2>
+<div class="card"><select id="rs" aria-label="Parking location" style="width:100%;margin-bottom:12px"></select>
+<textarea id="rc" rows="2" placeholder="Add a comment (optional)" style="width:100%;margin-bottom:12px"></textarea>
+<div class="row"><button class="btn g" data-r="available" data-t="rA">✅ Parking Available</button><button class="btn r" data-r="full" data-t="rF">⛔ Parking Full</button><button class="btn sec" data-r="wrong" data-t="rW">⚠ Report Wrong Information</button></div></div>
+</section>
+
+<section id="how">
+<h2 data-t="nHow">How It Works</h2>
+<ol class="steps" id="steps"></ol>
+<div class="card"><b data-t="pcs">Parking Confidence Score</b>: 40% report reliability + 30% verification + 20% legal check + 10% accessibility. High 80–100, Medium 50–79, Low 0–49. It is not a guarantee of space.</div>
+</section>
+<footer>PARKNAGPUR · Hackathon demo · All parking records are simulated and unverified until approved.</footer>
+<div id="toast" role="status"></div>
+
+<script>
+const T={en:{nHome:"Home",nFind:"Find Parking",nHidden:"Discover Hidden Spots",nHow:"How It Works",nReport:"Report",demo:"DEMO MODE · simulated data",h1:"Find Parking Easily Across Nagpur",sub:"Discover hidden parking spaces, avoid traffic and reach your destination without wasting time.",cta:"Find Parking Now",st1:"Parking locations discovered",st2:"Verified locations",st3:"Community reports",st4:"Areas covered",sample:"Statistics are sample data.",loc:"📍 Use My Current Location",ph:"Where do you want to go?",rA:"✅ Parking Available",rF:"⛔ Parking Full",rW:"⚠ Report Wrong Information",pcs:"Parking Confidence Score",nav:"🧭 Navigate to Parking",steps:["Open PARKNAGPUR.","Enter the place you want to visit.","Click Find Parking.","Select an available parking location.","Click Navigate.","Follow Google Maps directions."],thanks:"Thank you! Your report was received (demo). Points are awarded after verification.",dup:"You already sent this report recently.",geo:"Location not allowed. Please type your destination instead.",none:"No parking found. Try another filter.",found:"parking spots found"},
+hi:{nHome:"होम",nFind:"पार्किंग खोजें",nHidden:"छिपी पार्किंग खोजें",nHow:"कैसे काम करता है",nReport:"रिपोर्ट करें",demo:"डेमो मोड · नकली डेटा",h1:"पूरे नागपुर में आसानी से पार्किंग खोजें",sub:"छिपी हुई पार्किंग खोजें, ट्रैफिक से बचें और समय बर्बाद किए बिना मंज़िल तक पहुँचें।",cta:"अभी पार्किंग खोजें",st1:"खोजी गई पार्किंग",st2:"सत्यापित स्थान",st3:"समुदाय रिपोर्ट",st4:"कवर किए क्षेत्र",sample:"आँकड़े नमूना डेटा हैं।",loc:"📍 मेरा वर्तमान स्थान उपयोग करें",ph:"आप कहाँ जाना चाहते हैं?",rA:"✅ पार्किंग उपलब्ध है",rF:"⛔ पार्किंग भरी है",rW:"⚠ गलत जानकारी बताएं",pcs:"पार्किंग विश्वास स्कोर",nav:"🧭 पार्किंग तक नेविगेट करें",steps:["PARKNAGPUR खोलें।","जिस जगह जाना है वह लिखें।","\"पार्किंग खोजें\" दबाएँ।","उपलब्ध पार्किंग चुनें।","\"नेविगेट\" दबाएँ।","गूगल मैप्स के रास्ते पर चलें।"],thanks:"धन्यवाद! आपकी रिपोर्ट मिल गई (डेमो)। सत्यापन के बाद पॉइंट मिलेंगे।",dup:"आपने यह रिपोर्ट अभी भेजी है।",geo:"स्थान की अनुमति नहीं मिली। कृपया मंज़िल लिखें।",none:"पार्किंग नहीं मिली। दूसरा फ़िल्टर आज़माएँ।",found:"पार्किंग मिलीं"},
+mr:{nHome:"मुख्यपृष्ठ",nFind:"पार्किंग शोधा",nHidden:"लपलेली पार्किंग शोधा",nHow:"हे कसे चालते",nReport:"तक्रार/माहिती द्या",demo:"डेमो मोड · बनावट डेटा",h1:"संपूर्ण नागपुरात सहज पार्किंग शोधा",sub:"लपलेली पार्किंग शोधा, वाहतूक टाळा आणि वेळ न दवडता ठिकाणी पोहोचा.",cta:"आता पार्किंग शोधा",st1:"शोधलेली पार्किंग",st2:"पडताळलेली ठिकाणे",st3:"समुदाय अहवाल",st4:"समाविष्ट भाग",sample:"आकडेवारी नमुना डेटा आहे.",loc:"📍 माझे सध्याचे ठिकाण वापरा",ph:"तुम्हाला कुठे जायचे आहे?",rA:"✅ पार्किंग उपलब्ध आहे",rF:"⛔ पार्किंग भरलेली आहे",rW:"⚠ चुकीची माहिती कळवा",pcs:"पार्किंग विश्वास गुण",nav:"🧭 पार्किंगकडे नेव्हिगेट करा",steps:["PARKNAGPUR उघडा.","जिथे जायचे ते ठिकाण लिहा.","\"पार्किंग शोधा\" दाबा.","उपलब्ध पार्किंग निवडा.","\"नेव्हिगेट\" दाबा.","गूगल मॅप्सच्या दिशेने जा."],thanks:"धन्यवाद! तुमचा अहवाल मिळाला (डेमो). पडताळणीनंतर गुण मिळतील.",dup:"तुम्ही हा अहवाल नुकताच पाठवला आहे.",geo:"स्थानाची परवानगी नाही. कृपया ठिकाण लिहा.",none:"पार्किंग सापडली नाही. दुसरा फिल्टर वापरा.",found:"पार्किंग सापडल्या"}};
+const C={g:"var(--g)",r:"var(--r)",b:"var(--b)",o:"var(--o)",p:"var(--p)"};
+const AREAS={Sitabuldi:[21.1458,79.0882],Dharampeth:[21.1362,79.0626],Sadar:[21.1613,79.0839],Itwari:[21.1428,79.1146],"Medical Square":[21.1259,79.0988],"Manish Nagar":[21.0974,79.0765],MIHAN:[21.0535,79.0446]};
+// n,area,lat,lng,cat,cap,avail,veh,rel,ver,legal,acc,minsAgo,side-lane
+const D=[["Sitabuldi Market Lot","Sitabuldi",21.1465,79.0895,"b",60,14,"Both",85,90,90,80,5,0],["Variety Square Side Lane","Sitabuldi",21.1442,79.0868,"o",8,3,"Bike",55,30,20,60,90,1],["Zero Mile Basement","Sitabuldi",21.1495,79.0805,"r",120,0,"Car",80,95,95,90,12,0],
+["Dharampeth Gardens Lane","Dharampeth",21.1375,79.0640,"o",10,4,"Car",50,35,25,55,60,1],["Law College Road Lot","Dharampeth",21.1350,79.0605,"g",25,9,"Both",75,70,70,75,20,0],["Shankar Nagar Community Spot","Dharampeth",21.1398,79.0668,"p",6,2,"Bike",45,40,30,50,150,1],
+["Sadar Church Lane","Sadar",21.1625,79.0850,"o",7,2,"Car",48,30,20,55,200,1],["Sadar Municipal Lot","Sadar",21.1598,79.0820,"b",50,22,"Both",88,92,95,85,8,0],
+["Itwari Market Gali","Itwari",21.1435,79.1130,"p",12,5,"Bike",52,45,35,50,75,1],["Itwari Railway Lot","Itwari",21.1410,79.1160,"g",80,31,"Both",78,80,85,80,15,0],["Itwari Back Lane","Itwari",21.1450,79.1105,"o",5,1,"Bike",40,25,15,45,300,1],
+["Medical Square Hospital Lot","Medical Square",21.1265,79.0980,"b",90,11,"Both",90,95,95,95,4,0],["Medical Sq Lane 2","Medical Square",21.1240,79.1005,"r",15,0,"Car",60,50,40,60,30,1],
+["Manish Nagar Society Road","Manish Nagar",21.0985,79.0750,"p",14,6,"Car",55,45,40,70,120,1],["Manish Nagar Mall Lot","Manish Nagar",21.0962,79.0790,"g",70,28,"Both",80,85,85,90,10,0],
+["MIHAN Business Park Lot","MIHAN",21.0545,79.0430,"b",200,86,"Both",92,95,95,95,6,0],["MIHAN Service Road","MIHAN",21.0520,79.0462,"o",30,18,"Car",50,30,20,65,240,1],["MIHAN Station Spot","MIHAN",21.0560,79.0470,"p",20,9,"Both",58,50,45,70,95,1]
+].map((a,i)=>({id:i,name:a[0],area:a[1],lat:a[2],lng:a[3],cat:a[4],cap:a[5],av:a[6],veh:a[7],pcs:Math.round(.4*a[8]+.3*a[9]+.2*a[10]+.1*a[11]),ago:a[12],side:a[13]}));
+let L="en",sel=null,me=null,ref=AREAS.Sitabuldi;
+const $=s=>document.querySelector(s),t=k=>T[L][k]||T.en[k];
+const dist=(a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const conf=p=>p>=80?["High","var(--g)"]:p>=50?["Medium","var(--o)"]:["Low","var(--r)"];
+const catName={g:"Available",r:"Occupied",b:"Verified legal",o:"Hidden – needs verification",p:"Community-discovered"};
+const ago=m=>m<60?m+" min ago":Math.round(m/60)+" h ago";
+function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4000)}
+function filtered(){const v=$("#fv").value,s=$("#fs").value;return D.filter(p=>(!v||p.veh===v||p.veh==="Both")&&(!s||p.cat===s)).map(p=>({...p,d:dist(ref[0],ref[1],p.lat,p.lng)})).sort((a,b)=>(b.pcs-a.pcs*0)-(a.pcs)+0||a.d-b.d).sort((a,b)=>(a.d-b.d*1)+(b.pcs-a.pcs)*0.02)}
+function render(){
+ const f=filtered(),m=$("#map");m.innerHTML="";
+ [[10,30,100,3],[10,62,100,3],[28,0,3,100],[60,0,3,100],[0,12,100,2]].forEach(r=>{const e=document.createElement("div");e.className="road";e.style.cssText=`left:${r[0]}%;top:${r[1]}%;${r[2]==100?'width:100%;height:'+r[3]+'px':'height:100%;width:'+r[3]+'px'}`;m.appendChild(e)});
+ const px=(la,ln)=>[((ln-79.02)/0.11)*100,100-((la-21.04)/0.14)*100];
+ Object.entries(AREAS).forEach(([n,c])=>{const[x,y]=px(...c),e=document.createElement("div");e.className="lbl";e.style.cssText=`left:${x}%;top:${Math.min(y+3,95)}%`;e.textContent=n;m.appendChild(e)});
+ f.forEach(p=>{const[x,y]=px(p.lat,p.lng),b=document.createElement("button");b.className="pin"+(sel===p.id?" sel":"");b.style.cssText=`left:${x}%;top:${y}%;background:${p.av===0&&p.cat!=="b"?C.r:C[p.cat]}`;b.setAttribute("aria-label",p.name);b.onclick=()=>{sel=p.id;render()};m.appendChild(b)});
+ if(me){const[x,y]=px(...me),e=document.createElement("div");e.className="me";e.style.cssText=`left:${x}%;top:${y}%`;e.title="You";m.appendChild(e)}
+ $("#cnt").textContent=f.length+" "+t("found");
+ $("#list").innerHTML=f.length?"":`<p>${t("none")}</p>`;
+ f.forEach(p=>{const b=document.createElement("button");b.className="item"+(sel===p.id?" sel":"");const[c]=conf(p.pcs);b.innerHTML=`<b>${p.name}</b><br><span class="tag" style="background:${C[p.cat]}">${catName[p.cat].split(" –")[0]}</span> ${p.d.toFixed(1)} km · ${p.av}/${p.cap} free<br><small>Confidence ${p.pcs}% (${c})</small>`;b.onclick=()=>{sel=p.id;render()};$("#list").appendChild(b)});
+ info(f)}
+function info(f){const p=f.find(x=>x.id===sel)||null,e=$("#info");if(!p){e.innerHTML="<b>👆 Tap a marker or a parking in the list.</b>";return}
+ const[c,col]=conf(p.pcs);const o=me?`&origin=${me[0]},${me[1]}`:"";
+ const url=`https://www.google.com/maps/dir/?api=1${o}&destination=${p.lat},${p.lng}&travelmode=driving`;
+ e.innerHTML=`<h2 style="font-size:24px">${p.name}</h2><span class="demo">SIMULATED · ${p.cat==="b"?"demo-verified":"unverified"}</span>
+ <dl><dt>Address</dt><dd>${p.side?"Side lane, ":""}${p.area}, Nagpur</dd><dt>Distance</dt><dd>${p.d.toFixed(1)} km</dd><dt>Capacity</dt><dd>${p.cap}</dd><dt>Available</dt><dd>${p.av}</dd><dt>Vehicles</dt><dd>${p.veh}</dd><dt>Legal status</dt><dd>${catName[p.cat]}</dd><dt>Updated</dt><dd>${ago(p.ago)}</dd></dl>
+ <div>${t("pcs")}: <b style="color:${col}">${p.pcs}% · ${c}</b></div><div class="bar"><i style="width:${p.pcs}%;background:${col}"></i></div><small>Not a guarantee of availability.</small>
+ <div class="row"><a class="btn" target="_blank" rel="noopener noreferrer" href="${url}">${t("nav")}</a></div>`}
+function lang(l){L=l;document.documentElement.lang=l;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("#q").placeholder=t("ph");$("#steps").innerHTML=T[L].steps.map(s=>`<li>${s}</li>`).join("");render()}
+$("#lang").onchange=e=>lang(e.target.value);
+$("#fv").onchange=$("#fs").onchange=render;
+$("#places").innerHTML=Object.keys(AREAS).map(a=>`<option value="${a}">`).join("");
+$("#q").onchange=e=>{const k=Object.keys(AREAS).find(a=>a.toLowerCase()===e.target.value.trim().toLowerCase());if(k){ref=AREAS[k];me=null;sel=null;render()}else toast("Demo search covers: "+Object.keys(AREAS).join(", "))};
+$("#loc").onclick=()=>{if(!navigator.geolocation)return toast(t("geo"));navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];ref=me;render();toast("📍 OK. Distances are from you (demo spots are in Nagpur).")},()=>toast(t("geo")),{timeout:8000})};
+$("#hid").innerHTML=D.filter(p=>p.cat==="o"||p.cat==="p").map(p=>`<div class="card"><span class="tag" style="background:${C[p.cat]}">${p.cat==="o"?"Needs verification":"Community found"}</span><h3 style="margin:8px 0 4px">${p.name}</h3>${p.area} · side lane<br>Capacity ${p.cap} · ${p.veh}<br><b>Status: UNVERIFIED</b></div>`).join("");
+$("#ai").onclick=()=>{const e=$("#aiout");e.style.display="block";e.innerHTML="<b>AI analysis (demo simulation: FastAPI + YOLO service not connected)</b><br>Detected: 2 cars, 1 motorbike, 1 handcart · Obstruction: low · Suggested width fits: 3 cars<br>Confidence: 72% · <b>Recommendation: send to admin for on-site verification.</b><br><small>The AI never declares a spot legal.</small>"};
+$("#rs").innerHTML=D.map(p=>`<option value="${p.id}">${p.name}</option>`).join("");
+const sent=new Set();
+document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const k=$("#rs").value+b.dataset.r;if(sent.has(k))return toast(t("dup"));sent.add(k);toast(t("thanks"));$("#rc").value=""});
+function count(id,to){let n=0;const e=$(id),i=setInterval(()=>{n+=Math.ceil(to/20);if(n>=to){n=to;clearInterval(i)}e.textContent=n},40)}
+count("#s1",D.length);count("#s2",D.filter(p=>p.cat==="b").length);
+lang("en");
+</script>
+</body>
+</html>
